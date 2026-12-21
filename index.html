@@ -1,0 +1,913 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060e0a">
+<title>EXPEDIENTE 015 | Terminal de seguridad</title>
+
+<style>
+:root{
+ --green:#49ff91;
+ --red:#ff6262;
+ --muted:#89ad99;
+ --bg:#060e0a;
+ --panel:#0b1b12;
+ --border:#28533a;
+}
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+html,body{
+ margin:0;
+ min-height:100%;
+ background:var(--bg);
+ color:var(--green);
+ font-family:Consolas,'Courier New',monospace;
+}
+body{
+ min-height:100dvh;
+ display:flex;
+ justify-content:center;
+}
+#app{
+ width:100%;
+ max-width:540px;
+ min-height:100dvh;
+ padding:12px;
+ padding-top:max(12px,env(safe-area-inset-top));
+ padding-bottom:max(12px,env(safe-area-inset-bottom));
+ display:flex;
+ flex-direction:column;
+}
+h1{
+ font-size:clamp(17px,5vw,25px);
+ margin:0;
+ letter-spacing:1px;
+}
+h2{
+ font-size:clamp(17px,4.5vw,22px);
+ margin:6px 0 10px;
+}
+p{
+ font-size:13px;
+ line-height:1.4;
+ margin:7px 0;
+}
+.muted{color:var(--muted)}
+.red{color:var(--red)}
+.top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:6px;
+}
+.tools{
+ display:flex;
+ gap:5px;
+}
+button,a.action{
+ font-family:inherit;
+ font-size:12px;
+ color:var(--green);
+ background:#10291b;
+ border:1px solid #347a50;
+ border-radius:5px;
+ padding:10px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+button:active{
+ filter:brightness(1.4);
+}
+button:disabled{
+ opacity:.45;
+ cursor:default;
+}
+button:focus-visible,a:focus-visible{
+ outline:2px solid white;
+ outline-offset:2px;
+}
+.primary{
+ display:block;
+ width:100%;
+ min-height:42px;
+ background:var(--green);
+ color:#06110a;
+ font-weight:bold;
+ margin-top:8px;
+}
+.progress{
+ height:5px;
+ background:#183524;
+ border-radius:5px;
+ overflow:hidden;
+ margin-top:10px;
+}
+#progressBar{
+ height:100%;
+ width:0;
+ background:var(--green);
+ transition:width .4s;
+}
+.stats{
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+ color:var(--muted);
+ font-size:10px;
+ margin:6px 0;
+}
+#game{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:7px;
+ padding:12px;
+ margin:8px 0;
+}
+.protocol{
+ font-size:11px;
+ letter-spacing:1px;
+ color:var(--muted);
+}
+.grid5{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:5px;
+ width:min(100%,290px,40dvh);
+ margin:10px auto;
+}
+.node{
+ aspect-ratio:1;
+ padding:0;
+ font-size:22px;
+ color:#52725f;
+ background:#102419;
+}
+.node.on{
+ background:#22643d;
+ color:#baffd2;
+ border-color:var(--green);
+ box-shadow:inset 0 0 10px #49ff9140;
+}
+.grid3{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:6px;
+ width:100%;
+ max-width:290px;
+ margin:8px auto;
+}
+.memory{
+ height:clamp(42px,8dvh,65px);
+ font-size:26px;
+}
+.memory.flash{
+ background:var(--green);
+ color:#06110a;
+ box-shadow:0 0 18px var(--green);
+ opacity:1;
+}
+.status{
+ min-height:25px;
+ text-align:center;
+ padding:5px 0;
+ font-size:11px;
+}
+.display{
+ font-size:25px;
+ letter-spacing:9px;
+ text-align:center;
+ background:#040b07;
+ border:1px solid #347a50;
+ border-radius:4px;
+ padding:6px;
+ margin:7px 0;
+}
+.clue{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:5px 0;
+ border-bottom:1px dashed var(--border);
+ font-size:12px;
+}
+.clue strong{
+ min-width:32px;
+ font-size:15px;
+}
+.key{
+ height:clamp(34px,6dvh,46px);
+ padding:0;
+ font-size:18px;
+}
+.success{
+ text-align:center;
+ padding:20px 12px;
+}
+.success h2{
+ animation:glow 1.5s infinite alternate;
+}
+.check{
+ font-size:48px;
+}
+.boot{
+ font-size:12px;
+ line-height:1.8;
+}
+.footer{
+ text-align:center;
+ color:#52725f;
+ font-size:9px;
+ letter-spacing:1px;
+ padding:6px 0;
+}
+@keyframes glow{
+ from{text-shadow:0 0 3px #49ff91}
+ to{text-shadow:0 0 14px #49ff91}
+}
+@media(max-height:700px){
+ #app{padding:8px}
+ .panel{padding:9px;margin:4px 0}
+ h2{margin:4px 0 6px}
+ p{margin:4px 0;font-size:12px}
+ .grid5{margin:6px auto}
+ .grid3{margin:5px auto;gap:4px}
+ .clue{padding:3px 0;font-size:11px}
+ .footer{display:none}
+ .status{min-height:20px;padding:3px 0}
+ .primary{min-height:36px;margin-top:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<header>
+ <div class="top">
+  <h1>EXPEDIENTE_015</h1>
+  <div class="tools">
+   <button id="soundBtn" aria-label="Activar o desactivar sonido">♪ ON</button>
+   <button id="fullBtn" aria-label="Pantalla completa">⛶</button>
+  </div>
+ </div>
+ <div class="progress">
+  <div id="progressBar"></div>
+ </div>
+ <div class="stats">
+  <span id="progressText">RECUPERACIÓN: 0%</span>
+  <span id="attemptText">INTENTOS: 0</span>
+ </div>
+ <div id="fullMessage" class="muted" style="font-size:10px"></div>
+</header>
+
+<main id="game"></main>
+
+<footer class="footer">
+ CENTRAL DE INTELIGENCIA · CONEXIÓN CIFRADA
+</footer>
+
+</div>
+
+<script>
+(function(){
+
+// ENLACE DE LA FASE 07.
+// LO AÑADIREMOS CUANDO ESTÉ CREADA.
+const NEXT_URL = "";
+
+const game=document.getElementById("game");
+const $=id=>document.getElementById(id);
+
+let sound=true;
+let audio=null;
+let attempts=0;
+let stage=0;
+let board=[];
+let moves=0;
+let round=0;
+let sequence=[];
+let memoryInput=[];
+let accepting=false;
+let playing=false;
+let token=0;
+let code="";
+
+// SISTEMA DE SONIDO
+
+function beep(freq=520,duration=.12){
+ if(!sound)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audio)audio=new AC();
+  if(audio.state==="suspended")audio.resume();
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type="sine";
+  osc.frequency.value=freq;
+
+  gain.gain.setValueAtTime(.07,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+   .001,audio.currentTime+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+
+$("soundBtn").onclick=()=>{
+ sound=!sound;
+ $("soundBtn").textContent=sound?"♪ ON":"♪ OFF";
+ if(sound)beep();
+};
+
+$("fullBtn").onclick=async()=>{
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else if(document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
+  }else{
+   throw new Error("No disponible");
+  }
+  $("fullMessage").textContent="";
+ }catch(e){
+  $("fullMessage").textContent=
+   "Modo pantalla completa no disponible.";
+  setTimeout(()=>{
+   $("fullMessage").textContent="";
+  },3000);
+ }
+};
+
+function progress(n){
+ $("progressBar").style.width=n+"%";
+ $("progressText").textContent="RECUPERACIÓN: "+n+"%";
+}
+
+function addAttempt(){
+ attempts++;
+ $("attemptText").textContent="INTENTOS: "+attempts;
+}
+
+function status(message,error=false){
+ const el=$("status");
+ if(el){
+  el.textContent=message;
+  el.style.color=error?"#ff6262":"#49ff91";
+ }
+}
+
+function successSound(){
+ beep(660,.15);
+ setTimeout(()=>beep(880,.2),160);
+ setTimeout(()=>beep(1100,.3),330);
+}
+
+// INTRODUCCIÓN
+
+function intro(){
+ stage=0;
+
+ game.innerHTML=`
+ <div class="panel">
+  <div class="boot">
+   > IDENTIDAD VERIFICADA<br>
+   > CONEXIÓN CIFRADA ESTABLECIDA<br>
+   <span class="red">> ALERTA: SISTEMA COMPROMETIDO</span>
+  </div>
+
+  <h2>PROTOCOLO DE RECUPERACIÓN</h2>
+
+  <p>Agente, el servidor principal ha sido bloqueado.
+  Hemos confirmado una infiltración en nuestra red.</p>
+
+  <p>Recupera el control superando los tres
+  protocolos de seguridad.</p>
+
+  <div style="border-top:1px solid #28533a;
+  border-bottom:1px solid #28533a;
+  padding:12px 0;margin:12px 0">
+
+   <p>01 — REACTIVACIÓN DEL CIRCUITO</p>
+   <p>02 — RECONSTRUCCIÓN DE MEMORIA</p>
+   <p>03 — DESCIFRADO DEL SERVIDOR</p>
+
+  </div>
+
+  <p class="muted">No abandones la terminal
+  durante la operación.</p>
+
+  <button class="primary" id="start">
+   INICIAR INTRUSIÓN →
+  </button>
+ </div>`;
+
+ $("start").onclick=()=>{
+  beep();
+  startCircuit();
+ };
+}
+
+// PROTOCOLO 01: CIRCUITO
+
+function flip(arr,index){
+ const r=Math.floor(index/5);
+ const c=index%5;
+
+ for(let i=0;i<25;i++){
+  const d=Math.abs(Math.floor(i/5)-r)
+   +Math.abs(i%5-c);
+
+  if(d<=1)arr[i]=!arr[i];
+ }
+}
+
+function startCircuit(){
+ stage=1;
+ moves=0;
+ board=Array(25).fill(true);
+
+ [0,3,7,11,14,18,21,24].forEach(
+  i=>flip(board,i)
+ );
+
+ renderCircuit();
+}
+
+function renderCircuit(){
+
+ game.innerHTML=`
+ <div class="panel">
+
+  <div class="protocol">PROTOCOLO 01 / 03</div>
+
+  <h2>REACTIVAR CIRCUITO</h2>
+
+  <p>Activa los 25 nodos. Cada pulsación cambia
+  el nodo y sus vecinos verticales y laterales.</p>
+
+  <div class="stats">
+   <span>NODOS: ${board.filter(Boolean).length}/25</span>
+   <span>MOVIMIENTOS: ${moves}</span>
+  </div>
+
+  <div class="grid5" id="nodes"></div>
+
+  <div class="status" id="status">
+   CIRCUITO INOPERATIVO
+  </div>
+
+  <button id="resetCircuit" style="width:100%">
+   REINICIAR CIRCUITO
+  </button>
+
+ </div>`;
+
+ const grid=$("nodes");
+
+ board.forEach((on,i)=>{
+  const b=document.createElement("button");
+
+  b.className="node"+(on?" on":"");
+  b.textContent=on?"●":"○";
+
+  b.setAttribute("aria-label",
+   "Nodo "+(i+1)+(on?" activo":" inactivo"));
+
+  b.onclick=()=>{
+   if(stage!==1)return;
+
+   beep(360+i*12,.08);
+   moves++;
+   flip(board,i);
+
+   if(board.every(Boolean)){
+    stage=1.5;
+    progress(33);
+    successSound();
+
+    completed(
+     "CIRCUITO RESTABLECIDO",
+     "Los 25 nodos están operativos.",
+     startMemory
+    );
+   }else{
+    renderCircuit();
+   }
+  };
+
+  grid.appendChild(b);
+ });
+
+ $("resetCircuit").onclick=()=>{
+  addAttempt();
+  startCircuit();
+ };
+}
+
+// TRANSICIÓN ENTRE PROTOCOLOS
+
+function completed(title,message,next){
+
+ game.innerHTML=`
+ <div class="panel success">
+
+  <div class="check">✓</div>
+  <h2>${title}</h2>
+
+  <p>${message}</p>
+  <p>PROTOCOLO SUPERADO</p>
+
+  <button class="primary" id="nextLevel">
+   CONTINUAR →
+  </button>
+
+ </div>`;
+
+ $("nextLevel").onclick=()=>{
+  beep();
+  next();
+ };
+}
+
+// PROTOCOLO 02: MEMORIA
+
+const symbols=["△","○","◇","□","✚","☆","⬡","▽","×"];
+
+function startMemory(){
+ stage=2;
+ round=1;
+ accepting=false;
+ playing=false;
+ renderMemory();
+}
+
+function renderMemory(){
+
+ game.innerHTML=`
+ <div class="panel">
+
+  <div class="protocol">PROTOCOLO 02 / 03</div>
+
+  <h2>RECONSTRUIR MEMORIA</h2>
+
+  <p>Memoriza los símbolos iluminados
+  y repite la secuencia en el mismo orden.</p>
+
+  <div class="stats">
+   <span>RONDA: ${round}/5</span>
+   <span>LONGITUD: ${round+3}</span>
+  </div>
+
+  <div class="grid3" id="memoryGrid"></div>
+
+  <div class="status" id="status">
+   SISTEMA PREPARADO
+  </div>
+
+  <button class="primary" id="showSequence">
+   MOSTRAR SECUENCIA
+  </button>
+
+ </div>`;
+
+ const grid=$("memoryGrid");
+
+ symbols.forEach((symbol,i)=>{
+  const b=document.createElement("button");
+
+  b.className="memory";
+  b.textContent=symbol;
+  b.setAttribute("aria-label","Símbolo "+(i+1));
+  b.disabled=true;
+
+  b.onclick=()=>memoryPress(i);
+
+  grid.appendChild(b);
+ });
+
+ $("showSequence").onclick=()=>{
+  if(playing||accepting)return;
+  playSequence();
+ };
+}
+
+function sleep(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function playSequence(){
+
+ playing=true;
+ accepting=false;
+ memoryInput=[];
+
+ const current=++token;
+
+ sequence=[];
+
+ for(let i=0;i<round+3;i++){
+  let n;
+
+  do{
+   n=Math.floor(Math.random()*9);
+  }while(n===sequence[sequence.length-1]);
+
+  sequence.push(n);
+ }
+
+ const buttons=document.querySelectorAll(".memory");
+
+ $("showSequence").disabled=true;
+ buttons.forEach(b=>b.disabled=true);
+
+ status("OBSERVA LA SECUENCIA...");
+
+ await sleep(900);
+
+ for(const n of sequence){
+
+  if(current!==token||stage!==2)return;
+
+  buttons[n].classList.add("flash");
+  beep(350+n*65,.22);
+
+  await sleep(480);
+
+  buttons[n].classList.remove("flash");
+
+  await sleep(220);
+ }
+
+ playing=false;
+ accepting=true;
+
+ buttons.forEach(b=>b.disabled=false);
+
+ status("REPRODUCE LA SECUENCIA");
+}
+
+function memoryPress(i){
+
+ if(!accepting||stage!==2)return;
+
+ const buttons=document.querySelectorAll(".memory");
+
+ beep(350+i*65,.12);
+
+ buttons[i].classList.add("flash");
+
+ setTimeout(()=>{
+  buttons[i].classList.remove("flash");
+ },180);
+
+ if(i!==sequence[memoryInput.length]){
+
+  accepting=false;
+  addAttempt();
+  beep(140,.4);
+
+  buttons.forEach(b=>b.disabled=true);
+
+  status("ERROR. REPITE LA RONDA.",true);
+
+  $("showSequence").disabled=false;
+  $("showSequence").textContent="REINTENTAR RONDA";
+
+  return;
+ }
+
+ memoryInput.push(i);
+
+ status("FRAGMENTOS: "+memoryInput.length+"/"+sequence.length);
+
+ if(memoryInput.length===sequence.length){
+
+  accepting=false;
+  buttons.forEach(b=>b.disabled=true);
+  successSound();
+
+  if(round===5){
+
+   stage=2.5;
+   progress(66);
+
+   completed(
+    "MEMORIA RECONSTRUIDA",
+    "Todos los fragmentos recuperados.",
+    startServer
+   );
+
+  }else{
+
+   status("SECUENCIA CORRECTA");
+   round++;
+
+   setTimeout(renderMemory,1000);
+  }
+ }
+}
+
+// PROTOCOLO 03: SERVIDOR
+
+function startServer(){
+
+ stage=3;
+ code="";
+
+ game.innerHTML=`
+ <div class="panel">
+
+  <div class="protocol">PROTOCOLO 03 / 03</div>
+
+  <h2>DESCIFRAR SERVIDOR</h2>
+
+  <p>Deduce el antiguo código de tres cifras.
+  Cada pista indica exactamente los aciertos.
+  Las demás cifras no aparecen en el código.</p>
+
+  <div class="clue">
+   <strong>682</strong>
+   <span>1 correcta y bien situada.</span>
+  </div>
+
+  <div class="clue">
+   <strong>614</strong>
+   <span>1 correcta, mal situada.</span>
+  </div>
+
+  <div class="clue">
+   <strong>206</strong>
+   <span>2 correctas, mal situadas.</span>
+  </div>
+
+  <div class="clue">
+   <strong>738</strong>
+   <span>Ninguna correcta.</span>
+  </div>
+
+  <div class="clue">
+   <strong>780</strong>
+   <span>1 correcta, mal situada.</span>
+  </div>
+
+  <p class="muted">
+   Añade al final del código la suma
+   de sus tres cifras.
+  </p>
+
+  <div class="display" id="codeDisplay">
+   _ _ _ _
+  </div>
+
+  <div class="grid3" id="keypad"></div>
+
+  <div class="status" id="status">
+   INTRODUCE EL CÓDIGO
+  </div>
+
+  <button class="primary" id="validateCode">
+   AUTENTICAR CÓDIGO
+  </button>
+
+ </div>`;
+
+ const keypad=$("keypad");
+
+ ["1","2","3","4","5","6","7","8","9","C","0","⌫"]
+ .forEach(key=>{
+
+  const b=document.createElement("button");
+
+  b.className="key";
+  b.textContent=key;
+
+  b.onclick=()=>{
+
+   if(stage!==3)return;
+
+   beep(450,.08);
+
+   if(key==="C"){
+    code="";
+   }else if(key==="⌫"){
+    code=code.slice(0,-1);
+   }else if(code.length<4){
+    code+=key;
+   }
+
+   updateCode();
+  };
+
+  keypad.appendChild(b);
+ });
+
+ $("validateCode").onclick=()=>{
+
+  if(code.length!==4){
+   status("INTRODUCE CUATRO CIFRAS",true);
+   return;
+  }
+
+  addAttempt();
+
+  if(code==="0426"){
+
+   stage=4;
+   progress(100);
+   successSound();
+   finish();
+
+  }else{
+
+   beep(130,.4);
+
+   status(
+    "ACCESO DENEGADO. CÓDIGO INCORRECTO.",
+    true
+   );
+
+   code="";
+   updateCode();
+  }
+ };
+}
+
+function updateCode(){
+ $("codeDisplay").textContent=
+  code.padEnd(4,"_").split("").join(" ");
+}
+
+// FINAL DE LA MISIÓN
+
+function finish(){
+
+ game.innerHTML=`
+ <div class="panel success">
+
+  <div class="check">✓</div>
+
+  <h1>ACCESO AUTORIZADO</h1>
+
+  <p>RECUPERACIÓN: 100%</p>
+  <p>PROTOCOLOS SUPERADOS: 3/3</p>
+
+  <hr style="border:0;
+  border-top:1px solid #347a50">
+
+  <h2>FASE 06 COMPLETADA</h2>
+
+  <p>Agente, has recuperado el control
+  del servidor principal.</p>
+
+  <p>Los archivos de la operación han sido
+  restaurados correctamente.</p>
+
+  <p>La Central ha autorizado tu acceso
+  al siguiente nivel de la investigación.</p>
+
+  <p>La misión todavía no ha terminado.</p>
+
+  <button class="primary" id="continueMission">
+   SIGUIENTE MISIÓN →
+  </button>
+
+  <div class="status" id="status"></div>
+
+ </div>`;
+
+ $("continueMission").onclick=()=>{
+
+  if(NEXT_URL){
+   window.location.href=NEXT_URL;
+  }else{
+   status("SIGUIENTE MISIÓN PENDIENTE DE ACTIVACIÓN");
+  }
+ };
+}
+
+intro();
+
+})();
+</script>
+</body>
+</html>
